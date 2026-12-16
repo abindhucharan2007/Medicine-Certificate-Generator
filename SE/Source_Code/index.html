@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Medical Certificate Generator</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Medical Certificate Generator</h1>
+    <p>Software Engineering Activity Based Learning Project</p>
+  </header>
+
+  <main>
+    <!-- Input form -->
+    <section class="card" id="formSection">
+      <h2>Certificate Details</h2>
+      <form id="certForm" novalidate>
+        <fieldset>
+          <legend>Patient Details</legend>
+          <label for="patientName">Patient Name *</label>
+          <input type="text" id="patientName" placeholder="e.g. R. Kiran Kumar">
+          <span class="error" id="patientNameErr"></span>
+
+          <div class="row">
+            <div>
+              <label for="age">Age *</label>
+              <input type="text" id="age" placeholder="e.g. 20">
+              <span class="error" id="ageErr"></span>
+            </div>
+            <div>
+              <label for="gender">Gender *</label>
+              <select id="gender">
+                <option value="">-- Select --</option>
+                <option>Male</option>
+                <option>Female</option>
+                <option>Other</option>
+              </select>
+              <span class="error" id="genderErr"></span>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Medical &amp; Rest Details</legend>
+          <label for="diagnosis">Diagnosis / Medical Description *</label>
+          <textarea id="diagnosis" rows="3" placeholder="e.g. Acute Viral Fever"></textarea>
+          <span class="error" id="diagnosisErr"></span>
+
+          <label for="examDate">Examination Date *</label>
+          <input type="date" id="examDate">
+          <span class="error" id="examDateErr"></span>
+
+          <div class="row">
+            <div>
+              <label for="restStart">Rest Start Date *</label>
+              <input type="date" id="restStart">
+              <span class="error" id="restStartErr"></span>
+            </div>
+            <div>
+              <label for="restEnd">Rest End Date *</label>
+              <input type="date" id="restEnd">
+              <span class="error" id="restEndErr"></span>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Issuing Medical Professional</legend>
+          <label for="doctorName">Doctor Name *</label>
+          <input type="text" id="doctorName" placeholder="e.g. Dr. A. Srinivas">
+          <span class="error" id="doctorNameErr"></span>
+
+          <label for="designation">Qualification / Designation *</label>
+          <input type="text" id="designation" placeholder="e.g. MBBS, MD">
+          <span class="error" id="designationErr"></span>
+
+          <label for="license">License / Registration ID (optional)</label>
+          <input type="text" id="license" placeholder="e.g. APMC/12345">
+        </fieldset>
+
+        <div class="buttons">
+          <button type="submit" id="generateBtn">Generate Certificate</button>
+          <button type="button" id="resetBtn" class="secondary">Reset</button>
+        </div>
+        <p class="note">Fields marked * are required. This tool only prepares the document; approval remains with an authorized medical professional.</p>
+      </form>
+    </section>
+
+    <!-- Certificate preview -->
+    <section class="card" id="previewSection">
+      <h2>Certificate Preview</h2>
+      <div id="status" class="status"></div>
+      <div id="certificate" class="certificate hidden">
+        <h3>MEDICAL CERTIFICATE</h3>
+        <p class="date-line">Date of Issue: <span id="cIssue"></span></p>
+        <p class="body-text">
+          This is to certify that <strong id="cName"></strong>
+          (Age: <span id="cAge"></span>, <span id="cGender"></span>)
+          was examined on <strong id="cExam"></strong> and was found to be suffering from
+          <strong id="cDiagnosis"></strong>.
+        </p>
+        <p class="body-text">
+          The patient is advised rest from <strong id="cStart"></strong>
+          to <strong id="cEnd"></strong> (<strong id="cDays"></strong>).
+        </p>
+        <div class="sign">
+          <p><strong id="cDoctor"></strong></p>
+          <p id="cDesignation"></p>
+          <p id="cLicense"></p>
+          <p class="sig-line">Signature</p>
+        </div>
+      </div>
+      <p id="placeholder" class="placeholder">The generated certificate will appear here.</p>
+      <div class="buttons">
+        <button type="button" id="printBtn" class="secondary" disabled>Print / Save as PDF</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
