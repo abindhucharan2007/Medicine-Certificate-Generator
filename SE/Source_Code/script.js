@@ -1,127 +1,301 @@
-// Medical Certificate Generator - form handling, validation and certificate generation
+
+// Medical Certificate Generator
+// Form Handling, Validation and Certificate Generation
 
 const $ = (id) => document.getElementById(id);
 
-const fields = ["patientName", "age", "gender", "diagnosis", "examDate",
-                "restStart", "restEnd", "doctorName", "designation"];
+const fields = [
+    "patientName",
+    "age",
+    "gender",
+    "diagnosis",
+    "examDate",
+    "restStart",
+    "restEnd",
+    "doctorName",
+    "designation"
+];
 
-// ---------- helpers ----------
+// ---------- Helper Functions ----------
+
+// Display validation errors
 function setError(id, message) {
-  $(id + "Err").textContent = message;
-  $(id).classList.toggle("invalid", message !== "");
+    $(id + "Err").textContent = message;
+    $(id).classList.toggle("invalid", message !== "");
 }
 
+// Clear all validation errors
 function clearErrors() {
-  fields.forEach((f) => setError(f, ""));
+    fields.forEach((field) => setError(field, ""));
 }
 
-// "2026-11-25" -> "25-11-2026"
+// Format date from YYYY-MM-DD to DD-MM-YYYY
 function formatDate(value) {
-  const [y, m, d] = value.split("-");
-  return `${d}-${m}-${y}`;
+    const [year, month, day] = value.split("-");
+    return `${day}-${month}-${year}`;
 }
 
-// Rest Duration = (Rest End Date - Rest Start Date) + 1 Day
+// Get today's date in local time
+function getTodayDate() {
+    const today = new Date();
+
+    const year = today.getFullYear();
+    const month = String(today.getMonth() + 1).padStart(2, "0");
+    const day = String(today.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+}
+
+// Calculate inclusive rest duration
 function restDays(startValue, endValue) {
-  const msPerDay = 24 * 60 * 60 * 1000;
-  const start = new Date(startValue);
-  const end = new Date(endValue);
-  return Math.round((end - start) / msPerDay) + 1;
+    const start = new Date(startValue + "T00:00:00");
+    const end = new Date(endValue + "T00:00:00");
+
+    const msPerDay = 24 * 60 * 60 * 1000;
+
+    return Math.round((end - start) / msPerDay) + 1;
 }
 
+// Validate date format and actual calendar date
 function isValidDate(value) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-  const d = new Date(value);
-  return !isNaN(d.getTime()) && d.toISOString().slice(0, 10) === value;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+        return false;
+    }
+
+    const [year, month, day] = value.split("-").map(Number);
+
+    const date = new Date(year, month - 1, day);
+
+    return (
+        date.getFullYear() === year &&
+        date.getMonth() === month - 1 &&
+        date.getDate() === day
+    );
 }
 
-// ---------- validation ----------
+// ---------- Form Validation ----------
+
 function validate() {
-  clearErrors();
-  let ok = true;
-  const fail = (id, msg) => { setError(id, msg); ok = false; };
 
-  const name = $("patientName").value.trim();
-  if (name === "") fail("patientName", "Patient name is required.");
+    clearErrors();
 
-  const age = $("age").value.trim();
-  if (age === "") fail("age", "Age is required.");
-  else if (!/^\d+$/.test(age) || Number(age) > 120) fail("age", "Enter a valid age (0-120, numbers only).");
+    let ok = true;
 
-  if ($("gender").value === "") fail("gender", "Select a gender.");
+    const fail = (id, message) => {
+        setError(id, message);
+        ok = false;
+    };
 
-  if ($("diagnosis").value.trim() === "") fail("diagnosis", "Diagnosis / medical details are required.");
+    // Patient Name
+    const name = $("patientName").value.trim();
 
-  const exam = $("examDate").value;
-  if (exam === "") fail("examDate", "Examination date is required.");
-  else if (!isValidDate(exam)) fail("examDate", "Invalid date.");
+    if (name === "") {
+        fail("patientName", "Patient name is required.");
+    }
 
-  const start = $("restStart").value;
-  const end = $("restEnd").value;
-  if (start === "") fail("restStart", "Rest start date is required.");
-  else if (!isValidDate(start)) fail("restStart", "Invalid date.");
-  if (end === "") fail("restEnd", "Rest end date is required.");
-  else if (!isValidDate(end)) fail("restEnd", "Invalid date.");
+    // Age
+    const age = $("age").value.trim();
 
-  if (isValidDate(start) && isValidDate(end) && new Date(end) < new Date(start)) {
-    fail("restEnd", "End date cannot be earlier than start date.");
-  }
+    if (age === "") {
+        fail("age", "Age is required.");
+    }
+    else if (
+        !/^\d+$/.test(age) ||
+        Number(age) > 120
+    ) {
+        fail("age", "Enter a valid age (0-120, numbers only).");
+    }
 
-  if ($("doctorName").value.trim() === "") fail("doctorName", "Doctor name is required.");
-  if ($("designation").value.trim() === "") fail("designation", "Qualification / designation is required.");
+    // Gender
+    if ($("gender").value === "") {
+        fail("gender", "Select a gender.");
+    }
 
-  return ok;
+    // Diagnosis
+    if ($("diagnosis").value.trim() === "") {
+        fail("diagnosis", "Diagnosis / medical details are required.");
+    }
+
+    // Examination Date
+    const exam = $("examDate").value;
+
+    if (exam === "") {
+        fail("examDate", "Examination date is required.");
+    }
+    else if (!isValidDate(exam)) {
+        fail("examDate", "Invalid examination date.");
+    }
+
+    // Rest Start Date
+    const start = $("restStart").value;
+
+    if (start === "") {
+        fail("restStart", "Rest start date is required.");
+    }
+    else if (!isValidDate(start)) {
+        fail("restStart", "Invalid rest start date.");
+    }
+
+    // Rest End Date
+    const end = $("restEnd").value;
+
+    if (end === "") {
+        fail("restEnd", "Rest end date is required.");
+    }
+    else if (!isValidDate(end)) {
+        fail("restEnd", "Invalid rest end date.");
+    }
+
+    // Compare rest dates
+    if (
+        isValidDate(start) &&
+        isValidDate(end) &&
+        end < start
+    ) {
+        fail("restEnd", "End date cannot be earlier than start date.");
+    }
+
+    // Doctor Name
+    if ($("doctorName").value.trim() === "") {
+        fail("doctorName", "Doctor name is required.");
+    }
+
+    // Doctor Qualification
+    if ($("designation").value.trim() === "") {
+        fail("designation", "Qualification / designation is required.");
+    }
+
+    return ok;
 }
 
-// ---------- certificate generation ----------
+// ---------- Certificate Generation ----------
+
 function generateCertificate() {
-  const days = restDays($("restStart").value, $("restEnd").value);
 
-  $("cIssue").textContent = formatDate(new Date().toISOString().slice(0, 10));
-  $("cName").textContent = $("patientName").value.trim();
-  $("cAge").textContent = $("age").value.trim();
-  $("cGender").textContent = $("gender").value;
-  $("cExam").textContent = formatDate($("examDate").value);
-  $("cDiagnosis").textContent = $("diagnosis").value.trim();
-  $("cStart").textContent = formatDate($("restStart").value);
-  $("cEnd").textContent = formatDate($("restEnd").value);
-  $("cDays").textContent = days + (days === 1 ? " Day" : " Days");
-  $("cDoctor").textContent = $("doctorName").value.trim();
-  $("cDesignation").textContent = $("designation").value.trim();
-  const lic = $("license").value.trim();
-  $("cLicense").textContent = lic ? "Reg. No: " + lic : "";
+    const days = restDays(
+        $("restStart").value,
+        $("restEnd").value
+    );
 
-  $("certificate").classList.remove("hidden");
-  $("placeholder").classList.add("hidden");
-  $("printBtn").disabled = false;
+    // Certificate Issue Date
+    $("cIssue").textContent = formatDate(getTodayDate());
 
-  const status = $("status");
-  status.textContent = "Status: Validated & Ready to Print";
-  status.className = "status ok";
+    // Patient Details
+    $("cName").textContent =
+        $("patientName").value.trim();
+
+    $("cAge").textContent =
+        $("age").value.trim();
+
+    $("cGender").textContent =
+        $("gender").value;
+
+    // Medical Details
+    $("cExam").textContent =
+        formatDate($("examDate").value);
+
+    $("cDiagnosis").textContent =
+        $("diagnosis").value.trim();
+
+    // Rest Details
+    $("cStart").textContent =
+        formatDate($("restStart").value);
+
+    $("cEnd").textContent =
+        formatDate($("restEnd").value);
+
+    $("cDays").textContent =
+        days + (days === 1 ? " Day" : " Days");
+
+    // Doctor Details
+    $("cDoctor").textContent =
+        $("doctorName").value.trim();
+
+    $("cDesignation").textContent =
+        $("designation").value.trim();
+
+    // Optional Registration Number
+    const license = $("license").value.trim();
+
+    $("cLicense").textContent =
+        license ? "Reg. No: " + license : "";
+
+    // Display Certificate
+    $("certificate").classList.remove("hidden");
+
+    $("placeholder").classList.add("hidden");
+
+    // Enable Print Button
+    $("printBtn").disabled = false;
+
+    // Display Status
+    const status = $("status");
+
+    status.textContent =
+        "Status: Form Details Checked - Ready for Review";
+
+    status.className = "status ok";
 }
+
+// ---------- Reset Function ----------
 
 function resetAll() {
-  $("certForm").reset();
-  clearErrors();
-  $("certificate").classList.add("hidden");
-  $("placeholder").classList.remove("hidden");
-  $("printBtn").disabled = true;
-  $("status").textContent = "";
-  $("status").className = "status";
+
+    // Reset Form
+    $("certForm").reset();
+
+    // Clear Errors
+    clearErrors();
+
+    // Hide Certificate
+    $("certificate").classList.add("hidden");
+
+    // Show Placeholder
+    $("placeholder").classList.remove("hidden");
+
+    // Disable Print Button
+    $("printBtn").disabled = true;
+
+    // Clear Status
+    $("status").textContent = "";
+
+    $("status").className = "status";
 }
 
-// ---------- events ----------
-$("certForm").addEventListener("submit", (e) => {
-  e.preventDefault();
-  if (validate()) {
-    generateCertificate();
-  } else {
-    $("certificate").classList.add("hidden");
-    $("printBtn").disabled = true;
-    $("status").textContent = "Status: Please correct the highlighted fields.";
-    $("status").className = "status bad";
-  }
+// ---------- Event Listeners ----------
+
+// Generate Certificate
+$("certForm").addEventListener("submit", (event) => {
+
+    event.preventDefault();
+
+    if (validate()) {
+
+        generateCertificate();
+
+    } else {
+
+        // Hide previous certificate if validation fails
+        $("certificate").classList.add("hidden");
+
+        $("placeholder").classList.remove("hidden");
+
+        $("printBtn").disabled = true;
+
+        const status = $("status");
+
+        status.textContent =
+            "Status: Please correct the highlighted fields.";
+
+        status.className = "status bad";
+    }
+
 });
 
+// Reset Button
 $("resetBtn").addEventListener("click", resetAll);
-$("printBtn").addEventListener("click", () => window.print());
+
+// Print / Save as PDF Button
+$("printBtn").addEventListener("click", () => {
+    window.print();
+});
