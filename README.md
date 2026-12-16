@@ -1,9 +1,9 @@
-# Medical Certificate Generator
+# Medicine Certificate Generator
 
 Software Engineering - Activity Based Learning (PBL) Project
 Department of Computer Science and Engineering (AI & ML)
 
-A browser-based prototype that collects patient, medical and doctor details,
+A browser-based prototype that collects patient, medicine and doctor details,
 validates them, and generates a standard medical certificate that can be previewed and printed / saved as PDF.
 
 ## Technologies
@@ -22,9 +22,9 @@ Open `src/index.html` in any modern browser.
 No external API is used. The prototype runs fully in the browser.
 
 ## Folder structure
-- `report/` - project documentation (PDF)
-- `presentation/` - project presentation (PPT)
-- `src/` - source code (index.html, style.css, script.js)
+- `Documentation/` - project documentation (PDF)
+- `Presentation/` - project presentation (PPT)
+- `Source_Code/` - source code (index.html, style.css, script.js)
 
 ## Team
 | Reg. No        | Names |
